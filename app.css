@@ -947,3 +947,9 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.025em; margin: 0; }
 /* Notepad: binding is just a binding */
 .pad-binding { height: 22px; padding: 0; }
 .write-actions .note:empty { display: block; }
+.meet-form[hidden] { display: none; }
+
+.btn-tour { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--duck); color: var(--ink); border: 2px solid var(--ink);
+  font-weight: 700; font-size: 14px; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.btn-tour:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); }
+body.touring .btn-tour { display: none; }

@@ -267,6 +267,8 @@ function write() {
       <div class="modal-actions"><a class="btn btn-ghost" href="#/mine" data-close>My pages</a><a class="btn btn-ink" href="#/" data-close>Back home</a></div>`,
     (s) => { const dd = duck($('#md', s), { size: 'sm', yaw: 0.5 }); setTimeout(() => dd.celebrate(), 250); });
     render();
+if (new URLSearchParams(location.search).has('tour')) document.body.classList.add('touring');
+if (new URLSearchParams(location.search).has('tour')) import('./tour.js').then((m) => setTimeout(() => m.runTour().catch((e) => { console.error(e); window.__tourError = String(e); }), 1200));
   });
   $('#tear').addEventListener('click', () => {
     state.pending = { from: 'write', course: dr.course, text: dr.text, title: deriveTitle(dr.text), type: null, needBy: null };
@@ -899,3 +901,5 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.classList?.contains('pinned')) e.target.click();
 });
 render();
+if (new URLSearchParams(location.search).has('tour')) document.body.classList.add('touring');
+if (new URLSearchParams(location.search).has('tour')) import('./tour.js').then((m) => setTimeout(() => m.runTour().catch((e) => { console.error(e); window.__tourError = String(e); }), 1200));
