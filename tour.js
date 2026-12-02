@@ -23,22 +23,28 @@ const css = `
 .tour-cursor.click::after { content: ""; position: absolute; left: -11px; top: -11px; width: 44px; height: 44px; border-radius: 50%;
   border: 3px solid #E0402F; animation: tclick .45s ease-out forwards; }
 @keyframes tclick { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
-.tour-ring { position: fixed; z-index: 9990; pointer-events: none; border: 3px solid #E0402F; box-shadow: 0 0 0 6px rgba(224,64,47,.18);
-  transition: all .45s cubic-bezier(.3,.8,.3,1); opacity: 0; border-radius: 0 !important; }
-.tour-card { position: fixed; z-index: 9995; width: 430px; background: #141B33; color: #F7F5F0; padding: 18px 22px 20px;
-  box-shadow: 8px 8px 0 #FFC800; transition: opacity .35s ease, transform .35s ease; opacity: 0; transform: translateY(10px); }
-.tour-card.on { opacity: 1; transform: none; }
-.tour-card .k { font: 700 11.5px/1 "Instrument Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #FFC800; }
-.tour-card h4 { font: 800 25px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; margin: 8px 0 10px; }
-.tour-card p { font: 500 15.5px/1.5 "Instrument Sans", sans-serif; margin: 0; color: rgba(247,245,240,.88); }
-.tour-card p b { color: #fff; }
-.tour-full { position: fixed; inset: 0; z-index: 9998; background: #141B33; color: #F7F5F0; display: grid; place-items: center; text-align: center;
-  transition: opacity .6s ease; }
-.tour-full h1 { font: 800 88px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.03em; margin: 0; }
-.tour-full h1 span { color: #FFC800; }
-.tour-full p { font: 500 22px/1.5 "Instrument Sans", sans-serif; color: rgba(247,245,240,.8); margin: 22px auto 0; max-width: 820px; }
-.tour-full .big { font: 800 120px/1 "Bricolage Grotesque", sans-serif; color: #FFC800; }
-.tour-full small { display: block; margin-top: 28px; font: 600 15px/1 "Instrument Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgba(247,245,240,.55); }
+.tour-ring { position: fixed; z-index: 9990; pointer-events: none; border: 3px solid #E5322D; border-radius: 6px !important;
+  transition: all .45s cubic-bezier(.3,.8,.3,1); opacity: 0; }
+.tour-card { position: fixed; z-index: 9995; width: 340px; background: #FFFFFF; color: #1F2328; padding: 14px 16px 15px;
+  border-radius: 10px !important; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 12px 32px -8px rgba(0,0,0,.3);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; transition: opacity .3s ease; opacity: 0; }
+.tour-card.on { opacity: 1; }
+.tour-card::before { content: ""; position: absolute; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px !important; }
+.tour-card[data-side="right"]::before { left: -7px; top: 22px; }
+.tour-card[data-side="left"]::before { right: -7px; top: 22px; }
+.tour-card[data-side="below"]::before { top: -7px; left: 26px; }
+.tour-card[data-side="above"]::before { bottom: -7px; left: 26px; }
+.tour-card[data-side="inside"]::before { display: none; }
+.tour-card .n { display: inline-block; font-size: 11px; font-weight: 700; color: #E5322D; letter-spacing: .04em; margin-bottom: 4px; }
+.tour-card h4 { font-size: 17px; font-weight: 700; line-height: 1.25; margin: 0 0 5px; letter-spacing: 0; font-family: inherit; }
+.tour-card p { font-size: 14px; line-height: 1.45; margin: 0; color: #4B5157; }
+.tour-card p b { color: #1F2328; }
+.tour-full { position: fixed; inset: 0; z-index: 9998; background: #FFFFFF; color: #1F2328; display: grid; place-items: center; text-align: center;
+  transition: opacity .6s ease; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.tour-full h1 { font-size: 72px; font-weight: 800; line-height: 1; margin: 0; letter-spacing: -.02em; }
+.tour-full p { font-size: 22px; line-height: 1.5; color: #4B5157; margin: 18px auto 0; max-width: 760px; }
+.tour-full .big { font-size: 112px; font-weight: 800; line-height: 1; color: #E5322D; }
+.tour-full small { display: block; margin-top: 24px; font-size: 15px; color: #8A9096; }
 .tour-chapter { position: fixed; z-index: 9995; top: 84px; right: 24px; background: #FFC800; color: #141B33; padding: 8px 14px;
   font: 800 14px/1 "Instrument Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; transition: opacity .3s; }
 `;
@@ -49,11 +55,11 @@ cursor.innerHTML = '<svg width="22" height="28" viewBox="0 0 22 28"><path d="M2 
 const ring = document.createElement('div'); ring.className = 'tour-ring';
 const card = document.createElement('div'); card.className = 'tour-card';
 const chapter = document.createElement('div'); chapter.className = 'tour-chapter'; chapter.style.opacity = 0;
-document.body.append(ring, card, chapter, cursor);
+document.body.append(ring, card, cursor);
 let cx = 720, cy = 450;
 cursor.style.transform = `translate(${cx}px, ${cy}px)`;
 
-function setChapter(t) { chapter.textContent = t; chapter.style.opacity = t ? 1 : 0; }
+function setChapter() {}
 async function moveTo(target) {
   const r = target.getBoundingClientRect();
   cx = r.left + Math.min(r.width / 2, 120); cy = r.top + r.height / 2;
@@ -66,6 +72,7 @@ async function click(sel) {
   await wait(150);
   await moveTo(t);
   cursor.classList.remove('click'); void cursor.offsetWidth; cursor.classList.add('click');
+  mark('click');
   await wait(180);
   t.click();
   await wait(420);
@@ -77,14 +84,33 @@ function hl(target, pad = 8) {
 }
 let T0 = performance.now(); window.__tourLog = [];
 const mark = (label) => window.__tourLog.push([((performance.now() - T0) / 1000).toFixed(1), label]);
-async function say(kicker, title, why, { at = 'bl', target = null, hold = 4000 } = {}) {
+let step = 0;
+function place(r) {
+  const W = innerWidth, H = innerHeight, cw = 340, gap = 18;
+  card.style.left = card.style.top = card.style.right = card.style.bottom = 'auto';
+  const ch = card.offsetHeight || 130;
+  const clampY = (y) => Math.max(76, Math.min(y, H - ch - 16));
+  const clampX = (x) => Math.max(16, Math.min(x, W - cw - 16));
+  let side, x, y;
+  if (r.right + gap + cw + 16 <= W) { side = 'right'; x = r.right + gap; y = clampY(r.top); }
+  else if (r.left - gap - cw >= 16) { side = 'left'; x = r.left - gap - cw; y = clampY(r.top); }
+  else if (r.bottom + gap + ch + 16 <= H) { side = 'below'; x = clampX(r.left); y = r.bottom + gap; }
+  else if (r.top - gap - ch >= 76) { side = 'above'; x = clampX(r.left); y = r.top - gap - ch; }
+  else { side = 'inside'; x = clampX(r.right - cw - 20); y = clampY(r.top + 20); }
+  card.dataset.side = side;
+  card.style.left = x + 'px'; card.style.top = y + 'px';
+}
+async function say(title, why, { target, hold = 4000 } = {}) {
   mark('card: ' + title);
-  if (target) { const t = typeof target === 'string' ? await el(target) : target; t.scrollIntoView({ block: 'center', behavior: 'instant' }); await wait(120); hl(t); }
-  else hl(null);
-  card.innerHTML = `<div class="k">${kicker}</div><h4>${title}</h4><p>${why}</p>`;
-  const pos = { bl: { left: '28px', bottom: '28px', right: 'auto', top: 'auto' }, br: { right: '28px', bottom: '28px', left: 'auto', top: 'auto' },
-    tr: { right: '28px', top: '130px', left: 'auto', bottom: 'auto' }, tl: { left: '28px', top: '96px', right: 'auto', bottom: 'auto' } }[at];
-  Object.assign(card.style, pos);
+  step++;
+  const t = typeof target === 'string' ? await el(target) : target;
+  t.scrollIntoView({ block: 'center', behavior: 'instant' });
+  await wait(120);
+  hl(t);
+  card.innerHTML = `<span class="n">${step} / 13</span><h4>${title}</h4><p>${why}</p>`;
+  const r = t.getBoundingClientRect();
+  const pad = 8;
+  place({ left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad });
   card.classList.add('on');
   await wait(hold);
 }
@@ -92,6 +118,7 @@ async function quiet() { card.classList.remove('on'); hl(null); await wait(350);
 async function type(sel, text, speed = 22) {
   const t = await el(sel);
   t.focus();
+  mark('type ' + text.length + ' ' + speed);
   for (let i = 1; i <= text.length; i++) {
     t.value = text.slice(0, i);
     t.dispatchEvent(new Event('input', { bubbles: true }));
@@ -116,23 +143,23 @@ export async function runTour() {
   cursor.style.opacity = 0;
 
   // 0:00 Title
-  await full(`<h1>Duck<span>Pad</span></h1><p>Write it out. Then ask.</p><small>Team Nokia3220 · Design Thinking · IIIT Hyderabad</small>`, 5000);
+  await full(`<h1>DuckPad</h1><p>Write it out. Then ask.</p><small>Team Nokia3220 · Design Thinking · IIIT Hyderabad</small>`, 5000);
   // 0:05 Problem
   await full(`<div class="big">72%</div><p>of the 78 students we surveyed had stayed stuck on something rather than ask anyone.</p><small>From our survey and 8 interviews</small>`, 6400);
   cursor.style.opacity = 1;
 
   // 0:11 Home
   setChapter('1 · Write it out');
-  await say('Two ways in', 'Stuck, or holding an answer you don’t get', '<b>78%</b> of students go to AI first, and over half of them check its answer only sometimes or less. So checking an answer is a way in too.', { target: '.doors', at: 'br', hold: 9000 });
+  await say('Two ways to start', 'You\'re stuck, or you have an answer, often from AI, that you don\'t understand. <b>78%</b> of students we surveyed go to AI first.', { target: '.doors', hold: 9000 });
   await quiet();
   await click('.door-stuck');
   await wait(600);
 
   // 0:19 Notepad
-  await say('The notepad', 'Explain it to the duck first', '<b>75%</b> say fear of judgement stops them asking. This page is private, so there is nothing to be judged on.', { target: '#pad', at: 'br', hold: 5200 });
+  await say('Write it out first', 'This page is private. <b>75%</b> of students said fear of being judged stops them from asking, at least sometimes.', { target: '#pad', hold: 5200 });
   await quiet();
   await type('#t', SEED.demo.text, 20);
-  await say('The duck', 'It only asks questions', 'It never answers and there is no AI behind it. It nudges you to say where you’re stuck and what you tried, which is what any helper needs first.', { target: '#nudge', at: 'br', hold: 7600 });
+  await say('The duck only asks questions', 'It never gives answers. It helps you say where you\'re stuck and what you\'ve tried.', { target: '#nudge', hold: 7600 });
   await quiet();
 
   // 0:43 Pass it on
@@ -141,22 +168,22 @@ export async function runTour() {
   await wait(900);
   await click('[data-v="concept"]');
   await click('[data-v="morning"]');
-  await say('Pass it on', 'Board, a free duck, or a friend', 'Most students only ask friends (<b>85%</b>) and <b>77%</b> don’t know whom else to ask. So the page can go to a public board, to someone who’s free, or to a friend.', { target: '.sendto', at: 'bl', hold: 9500 });
+  await say('Three ways to ask', 'Post it on the course board, ask someone who\'s free right now, or send it to a friend. <b>85%</b> would ask a friend.', { target: '.sendto', hold: 9500 });
   await quiet();
   await click('#pinit');
   await wait(400);
 
   // 0:57 Thread
-  await say('The course board', 'Anyone can reply. Nobody is pinged.', 'One good answer helps everyone who taps “me too”. The doubt arrives already explained, so replying takes minutes.', { target: '.thread-page', at: 'br', hold: 8000 });
+  await say('Anyone can reply', 'Nobody gets a notification. Others with the same doubt tap \u201cme too\u201d, so one answer helps all of them.', { target: '.thread-page', hold: 8000 });
   await quiet();
   await el('.reply'); await wait(300);
-  await say('Your duck', 'Anonymous, but recognisable', 'Everyone is a duck with a name and a look they pick. Safe to ask, and over time you learn which duck explains things well.', { target: '.reply', at: 'br', hold: 8200 });
+  await say('No real names', 'Everyone shows up with a nickname and a duck avatar. You still learn over time who explains things well.', { target: '.reply', hold: 8200 });
   await quiet();
 
   // 1:09 Ask directly
   await click('a[href^="#/direct/"]');
   await wait(500);
-  await say('Ask a duck directly', 'Only people who said they’re free', 'Helpers told us requests land in the middle of their own exams. Here you only see ducks who switched on “Available now” for this course.', { target: '.ducklist', at: 'bl', hold: 5600 });
+  await say('Ask someone who\'s free', 'Only people who said they\'re available for this course show up here.', { target: '.ducklist', hold: 5600 });
   await quiet();
   await click(`[data-ask="${SOC.helperId}"]`);
   await wait(900);
@@ -165,17 +192,17 @@ export async function runTour() {
   setChapter('3 · The helper’s side');
   await role('help');
   await go('#/requests');
-  await say('Help on your terms', 'When, which courses, how many', 'The helper picks their courses and takes 1 to 3 requests a night. “Not right now” is all an asker ever sees.', { target: '.avail-panel', at: 'br', hold: 7200 });
+  await say('The helper decides', 'When they\'re free, which courses, and how many requests to take (1 to 3). Saying no is easy.', { target: '.avail-panel', hold: 7200 });
   await quiet();
   await click('[data-yes]');
   await wait(500);
   await type('#ctext', SOC.demoChat.accept, 14); await click('#csend');
   await type('#ctext', SOC.demoChat.explain, 10); await click('#csend');
-  await say('A chat for one doubt', 'Not another chat app', 'It opens only from a written doubt, with someone who said they’re free, and it closes when the doubt is solved. No inbox, no small talk.', { target: '.chat-main', at: 'tl', hold: 5600 });
+  await say('A chat about one doubt', 'It starts from the written page and ends when the doubt is solved.', { target: '.chat-main', hold: 5600 });
   await quiet();
   await click('#meet'); await click('#msend');
   await click('#reveal');
-  await say('Meet, and show your name', 'From a text to “can we meet?”', 'That’s how students already get help. Showing your name is a choice, made to one person, and it turns a helpful duck into someone you can ask again.', { target: '#msgs', at: 'tl', hold: 6000 });
+  await say('Meet in person, if you want', 'Suggest a place and a time. Sharing your real name is your choice.', { target: '#msgs', hold: 6000 });
   await quiet();
 
   // 1:52 Close it
@@ -186,23 +213,23 @@ export async function runTour() {
   await click(() => [...document.querySelectorAll('[data-best]')].pop());
   await wait(700);
   await click('#toarch');
-  await say('Closed by the reply that helped', 'And saved for the next person', 'Only the page and the best reply go to the course archive, so the same doubt doesn’t have to be asked again.', { target: '.modal', at: 'bl', hold: 6400 });
+  await say('Pick the answer that helped', 'It can be saved, so the next person with the same doubt finds it.', { target: '.modal', hold: 6400 });
   await quiet();
   await click('#rdone');
 
   // 2:03 Helped + topics
   await role('help');
   await go('#/helped');
-  await say('Thanks, not points', 'See which of your replies helped', 'No counts, no leaderboard. Helpers told us they value respect and being helped back, not a score.', { target: '.helped-card', at: 'br', hold: 7600 });
+  await say('Helpers see what helped', 'No points or rankings, just which of their replies helped someone.', { target: '.helped-card', hold: 7600 });
   await quiet();
   await go('#/topics');
-  await say('For faculty and TAs', 'Where the class is stuck this week', '“Me too” pins add up by topic, with no names, so teachers can see which basics to go over again.', { target: '.topic-card', at: 'br', hold: 8000 });
+  await say('For teachers', 'Shows which topics many students are stuck on this week. No names.', { target: '.topic-card', hold: 8000 });
   await quiet();
   setChapter('');
 
   // 2:17 End
   cursor.style.opacity = 0;
-  await full(`<h1>Duck<span>Pad</span></h1><p>Write it out. Then ask. A prototype from our research with 8 interviews and 78 survey responses.</p><small>rohday.github.io/duckpad</small>`, 5000);
+  await full(`<h1>DuckPad</h1><p>Write it out. Then ask. A prototype from our research with 8 interviews and 78 survey responses.</p><small>rohday.github.io/duckpad</small>`, 5000);
   mark('end');
   window.__tourDone = true;
   // hand the prototype back to the viewer, fresh
