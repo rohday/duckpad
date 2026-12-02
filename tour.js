@@ -18,41 +18,27 @@ async function el(sel, timeout = 8000) {
 // ---------- overlay ----------
 const css = `
 .tour-cursor { position: fixed; z-index: 9999; width: 22px; height: 22px; left: 0; top: 0; pointer-events: none;
-  transition: transform .7s cubic-bezier(.45,0,.2,1); }
-.tour-cursor svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
-.tour-cursor.click::after { content: ""; position: absolute; left: -11px; top: -11px; width: 44px; height: 44px; border-radius: 50%;
-  border: 3px solid #E0402F; animation: tclick .45s ease-out forwards; }
-@keyframes tclick { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
-.tour-ring { position: fixed; z-index: 9990; pointer-events: none; border: 3px solid #E5322D; border-radius: 6px !important;
-  transition: all .45s cubic-bezier(.3,.8,.3,1); opacity: 0; }
-.tour-card { position: fixed; z-index: 9995; width: 340px; background: #FFFFFF; color: #1F2328; padding: 14px 16px 15px;
-  border-radius: 10px !important; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 12px 32px -8px rgba(0,0,0,.3);
-  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; transition: opacity .3s ease; opacity: 0; }
-.tour-card.on { opacity: 1; }
-.tour-card::before { content: ""; position: absolute; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px !important; }
-.tour-card[data-side="right"]::before { left: -7px; top: 22px; }
-.tour-card[data-side="left"]::before { right: -7px; top: 22px; }
-.tour-card[data-side="below"]::before { top: -7px; left: 26px; }
-.tour-card[data-side="above"]::before { bottom: -7px; left: 26px; }
-.tour-card[data-side="inside"]::before { display: none; }
-.tour-card .n { display: inline-block; font-size: 11px; font-weight: 700; color: #E5322D; letter-spacing: .04em; margin-bottom: 4px; }
-.tour-card h4 { font-size: 17px; font-weight: 700; line-height: 1.25; margin: 0 0 5px; letter-spacing: 0; font-family: inherit; }
-.tour-card p { font-size: 14px; line-height: 1.45; margin: 0; color: #4B5157; }
-.tour-card p b { color: #1F2328; }
-.tour-full { position: fixed; inset: 0; z-index: 9998; background: #FFFFFF; color: #1F2328; display: grid; place-items: center; text-align: center;
-  transition: opacity .6s ease; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.tour-full h1 { font-size: 72px; font-weight: 800; line-height: 1; margin: 0; letter-spacing: -.02em; }
-.tour-full p { font-size: 22px; line-height: 1.5; color: #4B5157; margin: 18px auto 0; max-width: 760px; }
-.tour-full .big { font-size: 112px; font-weight: 800; line-height: 1; color: #E5322D; }
-.tour-full small { display: block; margin-top: 24px; font-size: 15px; color: #8A9096; }
-.tour-chapter { position: fixed; z-index: 9995; top: 84px; right: 24px; background: #FFC800; color: #141B33; padding: 8px 14px;
-  font: 800 14px/1 "Instrument Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; transition: opacity .3s; }
+  transition: transform .55s ease-in-out; }
+.tour-cursor.click::after { display: none; }
+.tour-marks { position: fixed; inset: 0; z-index: 9990; pointer-events: none; width: 100vw; height: 100vh; }
+.tour-card { position: fixed; z-index: 9995; max-width: 400px; background: #FFFFFF; color: #111; padding: 12px 16px 14px;
+  border: 2px solid #111; font-family: Arial, Helvetica, sans-serif; display: none; }
+.tour-card.on { display: block; }
+.tour-card h4 { font-size: 22px; font-weight: 700; line-height: 1.2; margin: 0 0 6px; font-family: inherit; letter-spacing: 0; }
+.tour-card p { font-size: 18px; line-height: 1.4; margin: 0; color: #222; }
+.tour-card p b { color: #C62020; }
+.tour-full { position: fixed; inset: 0; z-index: 9998; background: #FFFFFF; color: #111; display: flex; align-items: center;
+  font-family: Arial, Helvetica, sans-serif; padding: 0 140px; }
+.tour-full h1 { font-size: 64px; font-weight: 700; margin: 0 0 18px; letter-spacing: 0; }
+.tour-full p { font-size: 30px; line-height: 1.4; margin: 0 0 12px; max-width: 1000px; color: #222; }
+.tour-full p.small { font-size: 20px; color: #666; margin-top: 28px; }
+.tour-full .red { color: #C62020; font-weight: 700; }
 `;
 const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 const cursor = document.createElement('div');
 cursor.className = 'tour-cursor';
 cursor.innerHTML = '<svg width="22" height="28" viewBox="0 0 22 28"><path d="M2 2l17 14-8 1 5 9-4 2-5-9-5 6z" fill="#fff" stroke="#141B33" stroke-width="2" stroke-linejoin="round"/></svg>';
-const ring = document.createElement('div'); ring.className = 'tour-ring';
+const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ring.setAttribute('class', 'tour-marks');
 const card = document.createElement('div'); card.className = 'tour-card';
 const chapter = document.createElement('div'); chapter.className = 'tour-chapter'; chapter.style.opacity = 0;
 document.body.append(ring, card, cursor);
@@ -77,16 +63,30 @@ async function click(sel) {
   t.click();
   await wait(420);
 }
-function hl(target, pad = 8) {
-  if (!target) { ring.style.opacity = 0; return; }
+// A marker-drawn rectangle: two slightly wobbly passes, like circling something by hand.
+let seed = 3;
+const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+function roughRect(x, y, w, h, j) {
+  const pts = [[x - 4, y + 2], [x + w + 3, y - 1], [x + w + 1, y + h + 3], [x - 2, y + h], [x + 1, y - 3]];
+  let d = `M${pts[0][0] + (rnd() - .5) * j},${pts[0][1] + (rnd() - .5) * j}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [px, py] = pts[i - 1], [qx, qy] = pts[i];
+    const mx = (px + qx) / 2 + (rnd() - .5) * j * 2, my = (py + qy) / 2 + (rnd() - .5) * j * 2;
+    d += ` Q${mx},${my} ${qx + (rnd() - .5) * j},${qy + (rnd() - .5) * j}`;
+  }
+  return d;
+}
+function hl(target, pad = 10) {
+  if (!target) { ring.innerHTML = ''; return; }
   const r = target.getBoundingClientRect();
-  Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px', opacity: 1 });
+  const x = r.left - pad, y = r.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+  ring.innerHTML = [5, 7].map((j, k) => `<path d="${roughRect(x, y, w, h, j)}" fill="none" stroke="#E02424" stroke-width="${k ? 2 : 3.2}" stroke-linecap="round" stroke-linejoin="round" opacity="${k ? .7 : .95}"/>`).join('');
 }
 let T0 = performance.now(); window.__tourLog = [];
 const mark = (label) => window.__tourLog.push([((performance.now() - T0) / 1000).toFixed(1), label]);
 let step = 0;
 function place(r) {
-  const W = innerWidth, H = innerHeight, cw = 340, gap = 18;
+  const W = innerWidth, H = innerHeight, cw = 400, gap = 22;
   card.style.left = card.style.top = card.style.right = card.style.bottom = 'auto';
   const ch = card.offsetHeight || 130;
   const clampY = (y) => Math.max(76, Math.min(y, H - ch - 16));
@@ -107,7 +107,8 @@ async function say(title, why, { target, hold = 4000 } = {}) {
   t.scrollIntoView({ block: 'center', behavior: 'instant' });
   await wait(120);
   hl(t);
-  card.innerHTML = `<span class="n">${step} / 13</span><h4>${title}</h4><p>${why}</p>`;
+  card.innerHTML = `<h4>${title}</h4><p>${why}</p>`;
+  card.classList.add('on');
   const r = t.getBoundingClientRect();
   const pad = 8;
   place({ left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad });
@@ -128,9 +129,9 @@ async function type(sel, text, speed = 22) {
 async function full(html, hold) {
   mark('full: ' + html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60));
   const f = document.createElement('div'); f.className = 'tour-full'; f.innerHTML = `<div>${html}</div>`;
-  f.style.opacity = 0; document.body.appendChild(f);
-  await wait(30); f.style.opacity = 1; await wait(hold);
-  f.style.opacity = 0; await wait(650); f.remove();
+  document.body.appendChild(f);
+  await wait(hold);
+  f.remove(); await wait(250);
 }
 async function role(r) { await click(`.role [data-role="${r}"]`); await wait(500); }
 const go = async (h) => { location.hash = h; await wait(700); };
@@ -143,9 +144,9 @@ export async function runTour() {
   cursor.style.opacity = 0;
 
   // 0:00 Title
-  await full(`<h1>DuckPad</h1><p>Write it out. Then ask.</p><small>Team Nokia3220 · Design Thinking · IIIT Hyderabad</small>`, 5000);
+  await full(`<h1>DuckPad</h1><p>A website where students who are stuck on a doubt can get help from other students.</p><p class="small">Team Nokia3220 · Design Thinking · IIIT Hyderabad</p>`, 5000);
   // 0:05 Problem
-  await full(`<div class="big">72%</div><p>of the 78 students we surveyed had stayed stuck on something rather than ask anyone.</p><small>From our survey and 8 interviews</small>`, 6400);
+  await full(`<p><span class="red">72%</span> of the 78 students we surveyed had stayed stuck on something rather than ask anyone.</p><p>Most said fear of looking stupid, or not knowing whom to ask, held them back. Many just used AI instead.</p><p class="small">From our survey (78 students) and 8 interviews</p>`, 6400);
   cursor.style.opacity = 1;
 
   // 0:11 Home
@@ -229,7 +230,7 @@ export async function runTour() {
 
   // 2:17 End
   cursor.style.opacity = 0;
-  await full(`<h1>DuckPad</h1><p>Write it out. Then ask. A prototype from our research with 8 interviews and 78 survey responses.</p><small>rohday.github.io/duckpad</small>`, 5000);
+  await full(`<h1>DuckPad</h1><p>Write your doubt out first, then ask the people around you.</p><p class="small">Try it: rohday.github.io/duckpad</p>`, 5000);
   mark('end');
   window.__tourDone = true;
   // hand the prototype back to the viewer, fresh
